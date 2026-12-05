@@ -20,6 +20,7 @@ const envSchema = z
     REDIS_URL: z.string().default("redis://127.0.0.1:6381"),
     DEBOUNCE_MS: z.coerce.number().int().min(500).max(15000).default(2500),
     DEDUP_TTL_SECONDS: z.coerce.number().int().min(60).default(86400),
+    ADMIN_API_KEY: z.string().min(8, "ADMIN_API_KEY deve ter ao menos 8 caracteres").optional().default(""),
   })
   .superRefine((data, ctx) => {
     if (!data.DRY_RUN && !data.GEMINI_API_KEY.trim()) {
@@ -52,4 +53,5 @@ export const env = {
   redisUrl: parsed.data.REDIS_URL,
   debounceMs: parsed.data.DEBOUNCE_MS,
   dedupTtlSeconds: parsed.data.DEDUP_TTL_SECONDS,
+  adminApiKey: parsed.data.ADMIN_API_KEY,
 };

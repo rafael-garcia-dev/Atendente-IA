@@ -5,6 +5,7 @@ import {
   listKnowledge,
   setCustomerHandover,
 } from "../controllers/adminController.js";
+import { requireAdminKey } from "../middlewares/adminAuth.js";
 
 const router = Router();
 
@@ -18,6 +19,7 @@ router.get("/health", (_req, res) => {
 
 router.get("/webhook/whatsapp", verifyWebhook);
 router.post("/webhook/whatsapp", handleWhatsAppWebhook);
+router.use("/admin", requireAdminKey);
 router.get("/admin/knowledge", listKnowledge);
 router.post("/admin/knowledge", createKnowledge);
 router.post("/admin/handover", setCustomerHandover);
