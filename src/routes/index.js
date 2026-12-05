@@ -1,5 +1,10 @@
 import { Router } from "express";
 import { handleWhatsAppWebhook, verifyWebhook } from "../controllers/webhookController.js";
+import {
+  createKnowledge,
+  listKnowledge,
+  setCustomerHandover,
+} from "../controllers/adminController.js";
 
 const router = Router();
 
@@ -13,5 +18,8 @@ router.get("/health", (_req, res) => {
 
 router.get("/webhook/whatsapp", verifyWebhook);
 router.post("/webhook/whatsapp", handleWhatsAppWebhook);
+router.get("/admin/knowledge", listKnowledge);
+router.post("/admin/knowledge", createKnowledge);
+router.post("/admin/handover", setCustomerHandover);
 
 export { router };
