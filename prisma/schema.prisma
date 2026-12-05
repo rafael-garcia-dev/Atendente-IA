@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+model Customer {
+  id           String    @id @default(cuid())
+  phone        String    @unique
+  name         String?
+  handover     Boolean   @default(false) // true quando um atendente humano assume
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  messages     Message[]
+}
+
+model Message {
+  id           String      @id @default(cuid())
+  providerMsgId String?    @unique
+  customerId   String
+  customer     Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  role         MessageRole
+  content      String
+  createdAt    DateTime    @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+model KnowledgeBase {
+  id        String   @id @default(cuid())
+  title     String
+  keywords  String[]
+  content   String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
