@@ -16,6 +16,10 @@ const envSchema = z
     WEBHOOK_VERIFY_TOKEN: z.string().optional().default(""),
     WHATSAPP_API_URL: z.string().optional().default(""),
     WHATSAPP_ACCESS_TOKEN: z.string().optional().default(""),
+    DATABASE_URL: z.string().min(1, "DATABASE_URL é obrigatória"),
+    REDIS_URL: z.string().default("redis://127.0.0.1:6381"),
+    DEBOUNCE_MS: z.coerce.number().int().min(500).max(15000).default(2500),
+    DEDUP_TTL_SECONDS: z.coerce.number().int().min(60).default(86400),
   })
   .superRefine((data, ctx) => {
     if (!data.DRY_RUN && !data.GEMINI_API_KEY.trim()) {
@@ -44,4 +48,8 @@ export const env = {
   webhookVerifyToken: parsed.data.WEBHOOK_VERIFY_TOKEN,
   whatsappApiUrl: parsed.data.WHATSAPP_API_URL,
   whatsappAccessToken: parsed.data.WHATSAPP_ACCESS_TOKEN,
+  databaseUrl: parsed.data.DATABASE_URL,
+  redisUrl: parsed.data.REDIS_URL,
+  debounceMs: parsed.data.DEBOUNCE_MS,
+  dedupTtlSeconds: parsed.data.DEDUP_TTL_SECONDS,
 };

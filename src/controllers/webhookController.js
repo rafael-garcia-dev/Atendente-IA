@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { env } from "../config/env.js";
-import { generateAssistantReply } from "../services/aiService.js";
-import { sendWhatsAppMessage } from "../services/whatsappService.js";
+import { enqueueDebouncedMessage, isDuplicateMessage } from "../queues/messageQueue.js";
 import { logger } from "../utils/logger.js";
 
 const incomingMessageSchema = z.object({
@@ -9,9 +8,6 @@ const incomingMessageSchema = z.object({
   from: z.string().min(5, "Telefone do remetente é obrigatório"),
   text: z.string().min(1, "Texto da mensagem é obrigatório"),
 });
-
-// Memória temporária por número (será substituída por PostgreSQL na Fase 3)
-const conversationHistory = new Map();
 
 export function verifyWebhook(req, res) {
   const mode = req.query["hub.mode"];
@@ -38,29 +34,26 @@ export async function handleWhatsAppWebhook(req, res, next) {
     }
 
     const { from, text, messageId } = parsed.data;
-    const history = conversationHistory.get(from) || [];
 
-    const reply = await generateAssistantReply({
+    const duplicate = await isDuplicateMessage(messageId);
+    if (duplicate) {
+      logger.info({ messageId, from }, "Mensagem duplicada ignorada por idempotência");
+      return res.status(200).json({
+        received: true,
+        duplicate: true,
+      });
+    }
+
+    const result = await enqueueDebouncedMessage({
       phone: from,
-      message: text,
-      history,
+      text,
+      providerMsgId: messageId,
     });
-
-    const updatedHistory = [
-      ...history,
-      { role: "user", text },
-      { role: "model", text: reply },
-    ].slice(-10);
-
-    conversationHistory.set(from, updatedHistory);
-
-    await sendWhatsAppMessage(from, reply);
-
-    logger.info({ from, messageId }, "Atendimento concluído");
 
     return res.status(200).json({
       received: true,
-      reply,
+      queued: result.queued,
+      reason: result.reason,
     });
   } catch (err) {
     return next(err);

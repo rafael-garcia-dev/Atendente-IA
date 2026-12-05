@@ -1,7 +1,14 @@
 import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+import { env } from "./env.js";
 import { logger } from "../utils/logger.js";
 
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL,
+});
+
 export const prisma = new PrismaClient({
+  adapter,
   log: [
     { level: "error", emit: "event" },
     { level: "warn", emit: "event" },
@@ -18,7 +25,7 @@ prisma.$on("warn", (e) => {
 
 export async function connectDatabase() {
   await prisma.$connect();
-  logger.info("Conectado ao PostgreSQL via Prisma");
+  logger.info({ env: env.nodeEnv }, "Conectado ao PostgreSQL via Prisma");
 }
 
 export async function disconnectDatabase() {

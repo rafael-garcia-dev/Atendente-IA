@@ -1,15 +1,14 @@
 import IORedis from "ioredis";
+import { env } from "./env.js";
 import { logger } from "../utils/logger.js";
 
-const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
-
-export const redis = new IORedis(redisUrl, {
-  maxRetriesPerRequest: null, // Requisito recomendado para uso com BullMQ
+export const redis = new IORedis(env.redisUrl, {
+  maxRetriesPerRequest: null,
   enableReadyCheck: true,
 });
 
 redis.on("connect", () => {
-  logger.info({ redisUrl }, "Conectado ao Redis");
+  logger.info({ redisUrl: env.redisUrl }, "Conectado ao Redis");
 });
 
 redis.on("error", (err) => {
