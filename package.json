@@ -1,0 +1,21 @@
+{
+  "name": "atendente-ia",
+  "version": "1.0.0",
+  "description": "Assistente de atendimento com inteligência artificial",
+  "license": "MIT",
+  "author": "Rafael Garcia",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@google/genai": "^0.1.2",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0",
+    "zod": "^3.24.1"
+  }
+}
